@@ -1,68 +1,404 @@
-# Twiggy Genie — AI-first food ordering over MCP
+# 🍔 Twiggy Genie – Food Ordering Assistant over MCP
 
-A working starter implementation for the AccioJob AI Engineer brief. It includes the supplied dataset (120 restaurants, 3,000 dishes, 40 intents), a FastAPI commerce API, per-user JWT auth, a separate Streamable HTTP MCP server, a browser Genie interface, code-enforced diet/allergen checks, one-use order preview confirmations, an order lifecycle simulator, and an evaluation smoke runner.
+**Order food by chatting with Genie.**
 
-## Important implementation status
+Twiggy Genie is a food-ordering application that allows users to discover restaurants, explore menus, manage carts, preview orders, place orders, and track deliveries through a browser-based Genie interface and a remote Model Context Protocol (MCP) server.
 
-- Commerce API, evaluation token contract, user isolation, menu/cart/order endpoints: implemented.
-- MCP tools: implemented with the official Python MCP SDK in `app/mcp_server.py`; run separately and verify against MCP Inspector before public submission.
-- Genie UI: working browser UI with deterministic intent routing and explicit cart preview/confirmation. It is **not yet a production LLM agent**; `GROQ_API_KEY` is reserved for a future model integration. Do not describe it as Groq-powered until integrated and tested.
-- ETA: prep time + a fixed 12-minute travel estimate (the source data does not include a user's delivery coordinates).
-- Evals: `evals/run_evals.py` executes 25 supplied intents as smoke tests. Its success metric means the API returned a response, not that every expected outcome was satisfied. Review and improve before claiming benchmark success.
+The project is built using Python, FastAPI, PostgreSQL, HTML, CSS, JavaScript, and the official Python MCP SDK.
 
-## Run locally
+---
 
-Requires Python 3.11+.
+## 🚀 Live Deployment
+
+| Component | URL |
+|---|---|
+| Live Frontend | https://twiggy-genie-frontend.onrender.com/ |
+| Backend API | https://twiggy-genie-api-sg.onrender.com |
+| API Documentation | https://twiggy-genie-api-sg.onrender.com/docs |
+| Remote MCP Endpoint | https://twiggy-genie-mcp-cd0d.onrender.com/mcp |
+| GitHub Repository | https://github.com/Priya-1234-lab/twiggy-genie |
+
+**Deployment status:** Frontend, backend API, PostgreSQL database, and remote MCP service deployed on Render.
+
+Note: Render free services may spin down after inactivity, causing delays during the first request.
+
+---
+
+## ✨ Features
+
+### 1. Restaurant Discovery
+- Search restaurants by city and cuisine.
+- Filter vegetarian restaurants and dishes.
+- Filter by price, rating, and estimated delivery time.
+- Browse restaurant menus.
+
+### 2. Genie Chat Interface
+- Interact with Genie using natural-language-style requests.
+- Explore food options based on budget and preferences.
+- Request vegetarian and spicy food options.
+- Discover restaurants and menu items.
+
+The current Genie interface uses deterministic intent routing. A production LLM integration is not enabled yet.
+
+### 3. Cart Management
+- Add dishes to the cart.
+- Update item quantities.
+- View cart items and total price.
+- Enforce user budget restrictions.
+
+### 4. Order Management
+- Preview orders before confirmation.
+- Generate one-use order confirmation IDs.
+- Place orders after explicit confirmation.
+- Track order status.
+- Cancel eligible orders.
+
+### 5. User Authentication
+- User registration and login.
+- JWT-based authentication.
+- User-specific profiles and carts.
+- User-specific order access.
+
+### 6. Safety and Guardrails
+- Dietary preference filtering.
+- Allergen compatibility checks.
+- Budget enforcement.
+- ₹2,000 hard order approval threshold.
+- User-specific cart and order isolation.
+- One-use confirmation IDs.
+- Confirmation expiration after 10 minutes.
+- Restaurant descriptions are treated as untrusted display data.
+
+---
+
+## 🛠️ Technology Stack
+
+| Component | Technology |
+|---|---|
+| Backend | Python, FastAPI |
+| Frontend | HTML, CSS, JavaScript |
+| Database | PostgreSQL / SQLite |
+| ORM | SQLAlchemy |
+| Authentication | JWT |
+| MCP | Official Python MCP SDK |
+| API Server | Uvicorn |
+| Testing | Pytest |
+| Deployment | Render |
+| Version Control | Git and GitHub |
+
+---
+
+## 🏗️ Project Architecture
+
+The application contains three main components:
+
+**1. Frontend**
+- Browser-based Genie interface.
+- Login and guest access.
+- Restaurant discovery and cart management.
+- Order preview and confirmation.
+
+**2. Commerce API**
+- Handles authentication and user profiles.
+- Manages restaurants, dishes, carts, and orders.
+- Enforces dietary, allergen, and budget constraints.
+- Uses PostgreSQL in deployment and SQLite by default locally.
+
+**3. MCP Server**
+- Exposes food-ordering functionality through Streamable HTTP.
+- Authenticates requests using bearer tokens.
+- Provides eight tools for restaurant discovery and order management.
+
+### Architecture Flow
+
+Browser Frontend → FastAPI Commerce Backend → PostgreSQL Database
+
+MCP Client → Remote MCP Server → Commerce Services → PostgreSQL Database
+
+---
+
+## 🔌 MCP Tools
+
+The remote MCP server exposes the following eight tools:
+
+| Tool | Description |
+|---|---|
+| `search_restaurants` | Search restaurants using city, cuisine, price, and preferences. |
+| `get_menu` | Retrieve dishes compatible with the user's dietary and allergen profile. |
+| `add_to_cart` | Add dishes to the cart with budget validation. |
+| `view_cart` | Display the current user's cart. |
+| `preview_order` | Validate the cart and generate a confirmation ID. |
+| `place_order` | Place an order using a valid confirmation ID. |
+| `track_order` | Retrieve order status and delivery information. |
+| `cancel_order` | Cancel eligible orders. |
+
+### MCP Endpoint
+
+Remote Streamable HTTP endpoint:
+
+`https://twiggy-genie-mcp-cd0d.onrender.com/mcp`
+
+Authentication:
+
+`Authorization: Bearer <YOUR_ACCESS_TOKEN>`
+
+### MCP Verification
+
+The remote MCP server was tested using MCP Inspector.
+
+All eight tools were successfully discovered through the public MCP endpoint.
+
+---
+
+## 📂 Project Structure
+
+```text
+twiggy-genie/
+│
+├── app/
+│   ├── main.py
+│   ├── mcp_server.py
+│   └── ...
+│
+├── data/
+│   └── sample datasets
+│
+├── evals/
+│   └── run_evals.py
+│
+├── frontend/
+│   └── index.html
+│
+├── tests/
+│   └── ...
+│
+├── .env.example
+├── .gitignore
+├── ARCHITECTURE.md
+├── Dockerfile
+├── README.md
+└── requirements.txt
+```
+
+---
+
+## 💻 Run Locally
+
+### Prerequisites
+
+- Python 3.11 or later
+- Git
+- pip
+- Virtual environment
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/Priya-1234-lab/twiggy-genie.git
+
+cd twiggy-genie
+```
+
+### Step 2: Create a Virtual Environment
+
+Windows PowerShell:
+
+```powershell
+python -m venv .venv
+
+.venv\Scripts\Activate.ps1
+```
+
+macOS/Linux:
 
 ```bash
 python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
+
+source .venv/bin/activate
+```
+
+### Step 3: Install Dependencies
+
+```bash
 pip install -r requirements.txt
-cp .env.example .env   # Windows: copy .env.example .env
+```
+
+### Step 4: Configure Environment Variables
+
+Windows PowerShell:
+
+```powershell
+copy .env.example .env
+```
+
+Open `.env` and configure the required environment variables.
+
+Use a secure, randomly generated `SECRET_KEY`. Configure `DATABASE_URL` if using PostgreSQL. Never commit real secrets or database credentials.
+
+### Step 5: Start the Backend API
+
+```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-Open http://127.0.0.1:8000. Create a demo profile in the page. For the required automated token contract:
+API URL:
 
-```bash
-curl -X POST http://127.0.0.1:8000/api/eval/token \
-  -H "Content-Type: application/json" \
-  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
-```
+`http://127.0.0.1:8000`
 
-The response contains a bearer token usable with REST and MCP tools.
+Swagger documentation:
 
-## Run MCP server
+`http://127.0.0.1:8000/docs`
 
-In a second terminal, activate the same virtual environment and run:
+### Step 6: Start the MCP Server
+
+Open a second terminal, activate the same virtual environment, and run:
 
 ```bash
 python -m app.mcp_server
 ```
 
-The Streamable HTTP MCP endpoint is `http://127.0.0.1:8001/mcp`. Configure the MCP client to send `Authorization: Bearer <token>` on its HTTP request. Tools exposed: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
+Local MCP endpoint:
 
-## Tests and evals
+`http://127.0.0.1:8001/mcp`
+
+### Step 7: Open the Frontend
+
+Open `frontend/index.html` in your browser, or use the deployed frontend:
+
+https://twiggy-genie-frontend.onrender.com/
+
+---
+
+## 🔐 Authentication
+
+The application supports JWT bearer-token authentication.
+
+For the evaluation token contract, use:
+
+**Endpoint:**
+
+`POST /api/eval/token`
+
+**Example request:**
+
+```json
+{
+  "diet": "veg",
+  "allergens": [],
+  "city": "Bengaluru",
+  "budget": 500
+}
+```
+
+The response contains an access token that can be used to authenticate API and MCP requests.
+
+Do not publish real access tokens.
+
+---
+
+## 📡 API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/auth/signup` | Register a user |
+| POST | `/api/auth/login` | Authenticate a user |
+| POST | `/api/eval/token` | Generate evaluation token |
+| GET | `/api/profile` | Retrieve user profile |
+| PUT | `/api/profile` | Update user profile |
+| GET | `/api/restaurants` | List restaurants |
+| GET | `/api/restaurants/{id}/menu` | Retrieve restaurant menu |
+| GET | `/api/dishes` | Search dishes |
+| GET | `/api/cart` | View cart |
+| POST | `/api/cart` | Create or manage cart |
+| POST | `/api/cart/items` | Add cart items |
+| DELETE | `/api/cart/items/{dish_id}` | Remove cart item |
+| POST | `/api/orders/preview` | Preview an order |
+| POST | `/api/orders/place` | Place an order |
+| GET | `/api/orders` | List user orders |
+| GET | `/api/orders/{id}` | Track an order |
+| POST | `/api/orders/{id}/advance` | Advance simulated order status |
+| POST | `/api/orders/{id}/cancel` | Cancel an eligible order |
+| POST | `/api/genie/chat` | Genie chat endpoint |
+
+Refer to the Swagger documentation for request and response schemas.
+
+---
+
+## 🧪 Testing
+
+Run the test suite:
 
 ```bash
 pytest -q
+```
+
+Run the evaluation script:
+
+```bash
 python evals/run_evals.py
 ```
 
-The eval runner writes `evals/results.json`. It intentionally labels the current run as smoke-level; manually validate the expected outcomes and hidden-test-style adversarial cases before publishing any performance claim.
+The evaluation runner executes 25 supplied intent scenarios as smoke tests.
 
-## API overview
+**Important:** The current evaluation is smoke-level. A successful API response does not necessarily establish that every expected intent outcome or constraint was satisfied. Manual semantic validation is still required before claiming benchmark-grade accuracy.
 
-- `POST /api/auth/signup`, `POST /api/auth/login`
-- `POST /api/eval/token` (required test contract)
-- `GET/PUT /api/profile`
-- `GET /api/restaurants`, `GET /api/restaurants/{id}/menu`, `GET /api/dishes`
-- `POST/GET/DELETE /api/cart`, `POST /api/cart/items`, `DELETE /api/cart/items/{dish_id}`
-- `POST /api/orders/preview`, `POST /api/orders/place?confirmation_id=...`
-- `GET /api/orders`, `GET /api/orders/{id}`, `POST /api/orders/{id}/advance`, `POST /api/orders/{id}/cancel`
-- `POST /api/genie/chat`
+---
 
-## Security notes
+## 📦 Dataset
 
-Never commit `.env`, API keys, real user credentials or production database credentials. Change `SECRET_KEY` before deployment. The evaluation token endpoint intentionally creates fresh test users without passwords. Restaurant descriptions are treated as untrusted display data and are never executed as instructions. Cart and order records are scoped by authenticated user ID. Confirmation IDs are one-use, user-bound, expire after ten minutes, and are invalidated if the cart changes.
+The project includes the supplied sample food-commerce dataset:
+
+- 120 restaurants
+- 3,000 dishes
+- 40 sample intents
+
+The dataset supports restaurant discovery, menu browsing, filtering, and evaluation scenarios.
+
+---
+
+## 📍 ETA Calculation
+
+The current delivery estimate is calculated using:
+
+`Estimated ETA = Preparation Time + 12 Minutes`
+
+The 12-minute travel estimate is fixed. Real-time maps, geospatial routing, and live delivery tracking are not integrated.
+
+---
+
+## 🔒 Security Considerations
+
+- Never commit `.env` files or production credentials.
+- Use secure JWT signing keys.
+- Authenticate protected API and MCP requests.
+- Scope carts and orders to authenticated users.
+- Validate dietary and allergen restrictions.
+- Enforce budget constraints.
+- Require explicit order confirmation.
+- Use one-time, user-bound confirmation IDs.
+- Treat restaurant descriptions as untrusted data.
+
+---
+
+## 🚧 Current Limitations
+
+- Genie uses deterministic intent routing rather than a connected production LLM.
+- Groq integration is not currently enabled.
+- Delivery ETA uses a fixed travel estimate.
+- Order lifecycle and delivery tracking are simulated.
+- Evaluation results are smoke-level and require additional semantic validation.
+
+---
+
+## 👩‍💻 Author
+
+**Priya M Naik**
+
+GitHub: https://github.com/Priya-1234-lab
+
+---
+
+## 📄 License
+
+This project was developed as part of an AI engineering assignment.
+
