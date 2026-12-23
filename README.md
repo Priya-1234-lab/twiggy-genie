@@ -24,15 +24,35 @@ Note: Render free services may spin down after inactivity, causing delays during
 
 ---
 
+## 🎥 Project Demo & Walkthrough
+
+**Watch the complete Twiggy Genie project demonstration:**
+
+[▶ Watch Twiggy Genie – Screen Recording](https://drive.google.com/file/d/1V0SWx1PVlaNffEd8rFTSkpLvHU55vmXx/view?usp=sharing)
+
+The walkthrough covers:
+
+- Live application demonstration.
+- Restaurant search and dietary filtering.
+- Adding dishes to the cart.
+- Order preview, placement, and tracking.
+- FastAPI backend documentation.
+- Remote MCP server and all eight MCP tools.
+- GitHub source code and project architecture.
+
+---
+
 ## ✨ Features
 
 ### 1. Restaurant Discovery
+
 - Search restaurants by city and cuisine.
 - Filter vegetarian restaurants and dishes.
 - Filter by price, rating, and estimated delivery time.
 - Browse restaurant menus.
 
 ### 2. Genie Chat Interface
+
 - Interact with Genie using natural-language-style requests.
 - Explore food options based on budget and preferences.
 - Request vegetarian and spicy food options.
@@ -41,12 +61,14 @@ Note: Render free services may spin down after inactivity, causing delays during
 The current Genie interface uses deterministic intent routing. A production LLM integration is not enabled yet.
 
 ### 3. Cart Management
+
 - Add dishes to the cart.
 - Update item quantities.
 - View cart items and total price.
 - Enforce user budget restrictions.
 
 ### 4. Order Management
+
 - Preview orders before confirmation.
 - Generate one-use order confirmation IDs.
 - Place orders after explicit confirmation.
@@ -54,12 +76,14 @@ The current Genie interface uses deterministic intent routing. A production LLM 
 - Cancel eligible orders.
 
 ### 5. User Authentication
+
 - User registration and login.
 - JWT-based authentication.
 - User-specific profiles and carts.
 - User-specific order access.
 
 ### 6. Safety and Guardrails
+
 - Dietary preference filtering.
 - Allergen compatibility checks.
 - Budget enforcement.
@@ -93,27 +117,48 @@ The current Genie interface uses deterministic intent routing. A production LLM 
 The application contains three main components:
 
 **1. Frontend**
+
 - Browser-based Genie interface.
 - Login and guest access.
 - Restaurant discovery and cart management.
 - Order preview and confirmation.
 
 **2. Commerce API**
+
 - Handles authentication and user profiles.
 - Manages restaurants, dishes, carts, and orders.
 - Enforces dietary, allergen, and budget constraints.
 - Uses PostgreSQL in deployment and SQLite by default locally.
 
 **3. MCP Server**
+
 - Exposes food-ordering functionality through Streamable HTTP.
 - Authenticates requests using bearer tokens.
 - Provides eight tools for restaurant discovery and order management.
 
 ### Architecture Flow
 
-Browser Frontend → FastAPI Commerce Backend → PostgreSQL Database
+```text
+Browser Frontend
+       |
+       v
+FastAPI Commerce Backend
+       |
+       v
+PostgreSQL Database
 
-MCP Client → Remote MCP Server → Commerce Services → PostgreSQL Database
+
+MCP Client
+       |
+       v
+Remote MCP Server
+       |
+       v
+Commerce Services
+       |
+       v
+PostgreSQL Database
+```
 
 ---
 
@@ -136,17 +181,21 @@ The remote MCP server exposes the following eight tools:
 
 Remote Streamable HTTP endpoint:
 
-`https://twiggy-genie-mcp-cd0d.onrender.com/mcp`
+```text
+https://twiggy-genie-mcp-cd0d.onrender.com/mcp
+```
 
 Authentication:
 
-`Authorization: Bearer <YOUR_ACCESS_TOKEN>`
+```text
+Authorization: Bearer <YOUR_ACCESS_TOKEN>
+```
 
 ### MCP Verification
 
 The remote MCP server was tested using MCP Inspector.
 
-All eight tools were successfully discovered through the public MCP endpoint.
+All eight tools were successfully discovered through the deployed MCP endpoint.
 
 ---
 
@@ -243,11 +292,15 @@ uvicorn app.main:app --reload --port 8000
 
 API URL:
 
-`http://127.0.0.1:8000`
+```text
+http://127.0.0.1:8000
+```
 
 Swagger documentation:
 
-`http://127.0.0.1:8000/docs`
+```text
+http://127.0.0.1:8000/docs
+```
 
 ### Step 6: Start the MCP Server
 
@@ -259,7 +312,9 @@ python -m app.mcp_server
 
 Local MCP endpoint:
 
-`http://127.0.0.1:8001/mcp`
+```text
+http://127.0.0.1:8001/mcp
+```
 
 ### Step 7: Open the Frontend
 
@@ -277,7 +332,9 @@ For the evaluation token contract, use:
 
 **Endpoint:**
 
-`POST /api/eval/token`
+```http
+POST /api/eval/token
+```
 
 **Example request:**
 
@@ -360,7 +417,9 @@ The dataset supports restaurant discovery, menu browsing, filtering, and evaluat
 
 The current delivery estimate is calculated using:
 
-`Estimated ETA = Preparation Time + 12 Minutes`
+```text
+Estimated ETA = Preparation Time + 12 Minutes
+```
 
 The 12-minute travel estimate is fixed. Real-time maps, geospatial routing, and live delivery tracking are not integrated.
 
@@ -401,4 +460,3 @@ GitHub: https://github.com/Priya-1234-lab
 ## 📄 License
 
 This project was developed as part of an AI engineering assignment.
-
